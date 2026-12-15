@@ -10,26 +10,38 @@ fn main() {
     collect();
 }
 
-use std::f32::consts::PI;
+use std::{f32::consts::PI, time::SystemTime};
 
 use ball::Ball;
 use system::System;
 
 #[allow(dead_code)]
 fn collect() {
-    let mut balls = Vec::new();
-    for i in 1..=15 {
-        let ball = Ball::new((i as f32 * 10.0 - 200.0, 10.0), (i as f32 * 10.0, i as f32 * 5.0), 8.0 + (i as f32) / 10.0 * 8.0, 1.0 + (i as f32) / 10.0);
-        balls.push(ball);
-    }
+    let initial_balls = || {
+        let mut balls = Vec::new();
+        for i in 1..=30 {
+            let ball = Ball::new(
+                (i as f32 * 10.0 - 200.0, 10.0),
+                (i as f32 * 10.0, rand::random_range(0.0..10.0)),
+                2.0,
+                10.0,
+            );
+            balls.push(ball);
+        }
+        balls
+    };
+
+    let now = SystemTime::now();
 
     let record = System::record(
         30.0,
-        1000,
+        100000,
         30.0,
-        balls,
+        initial_balls,
         (500.0, 500.0),
     );
+
+    println!("{}", now.elapsed().unwrap().as_millis());
 
     record.save_to_file("../data.csv");
 }

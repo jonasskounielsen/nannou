@@ -48,6 +48,13 @@ impl SystemState {
                 acc + ball.mass * ball.vel().dot(ball.vel())
             })
     }
+
+    pub fn speeds(&self) -> Vec<f32> {
+        self.balls
+            .iter()
+            .map(|ball| ball.vel().mag())
+            .collect()
+    }
 }
 
 #[derive(Debug)]
@@ -81,19 +88,31 @@ impl System {
         Self { size, balls: balls, age: 0.0 }
     }
 
-    pub fn record(
+    pub fn record<T: Fn() -> Vec<Ball>>(
         step_size:       f32,
         num_time_steps:  usize,
         initial_delay:   f32,
-        initial_balls:   Vec<Ball>,
+        initial_balls:   T, // Should be nondeterministic.
         size:           (f32, f32),
     ) -> Record {
-        let mut system = System::new(size, initial_balls);
+        let mut system = System::new(size, initial_balls());
         let mut data = Vec::new();
+        let mut prev_speeds = system.state().speeds();
         system.advance(initial_delay);
         for _ in 0..num_time_steps {
+            let speeds = system.state().speeds();
+            let has_repeat = speeds
+                .iter()
+                .enumerate()
+                .any(|(i, speed)| *speed == prev_speeds[i]);
+            if has_repeat { // Must be because a ball has escaped and is not colliding at all.
+                system = System::new(size, initial_balls());
+                system.advance(initial_delay);
+                speeds = system.state().speeds();
+            }
             data.push(system.state());
             system.advance(step_size);
+            prev_speeds = speeds;
         }
         Record { data }
     }
