@@ -19,11 +19,11 @@ fn model(app: &App) -> Model {
 
     let mut balls = Vec::new();
     for i in 1..=15 {
-        let ball = Ball::new((i as f32 * 10.0 - 200.0, 10.0), (i as f32 * 10.0, i as f32 * 5.0), 8.0 + (i as f32) / 10.0 * 8.0, 1.0 + (i as f32) / 10.0);
+        let ball = Ball::new((i as f32 * 10.0 - 200.0, 10.0, 10.0), (i as f32 * 10.0, i as f32 * 5.0, i as f32 * 20.0), 8.0 + (i as f32) / 10.0 * 8.0, 1.0 + (i as f32) / 10.0);
         balls.push(ball);
     }
     
-    let system = System::new((400.0, 400.0), balls);
+    let system = System::new((400.0, 400.0, 400.0), balls);
 
     Model {
         system,
@@ -46,9 +46,13 @@ fn view(app: &App, model: &Model, frame: Frame) {
 
     model.system.balls.iter().for_each(
         |ball| {
+            let color = rgb(0.0, 0.0, 0.5 + ball.pos().z / 200.0);
+            //dbg!(ball.pos().z, color);
             draw.ellipse()
-                .color(STEELBLUE)
+                .color(color)
                 .w_h(ball.rad * 2.0, ball.rad * 2.0)
+                .x_y(ball.pos().x, ball.pos().y);
+            draw.text(&ball.pos().z.to_string())
                 .x_y(ball.pos().x, ball.pos().y);
         }
     );

@@ -1,7 +1,7 @@
 use std::fs::File;
 use std::io::Write;
 
-use crate::{ball::Ball, collision::{BallCollision, Collision, WallCollision}, vec::Vec2};
+use crate::{ball::Ball, collision::{BallCollision, Collision, WallCollision}, vec::Vec3};
 
 #[derive(Debug)]
 pub struct Record {
@@ -60,7 +60,7 @@ impl SystemState {
 #[derive(Debug)]
 pub struct System {
     pub age:   f32,
-    pub size: (f32, f32),
+    pub size: (f32, f32, f32),
     pub balls: Vec<Ball>,
 }
 
@@ -70,21 +70,25 @@ pub enum Wall {
     Bottom,
     Left,
     Right,
+    In,
+    Out
 }
 
 impl Wall {
-    pub fn normal(&self) -> Vec2 {
+    pub fn normal(&self) -> Vec3 {
         match self {
-            Wall::Top    => Vec2::DOWN,
-            Wall::Bottom => Vec2::UP,
-            Wall::Left   => Vec2::RIGHT,
-            Wall::Right  => Vec2::LEFT,
+            Wall::Top    => Vec3::DOWN,
+            Wall::Bottom => Vec3::UP,
+            Wall::Left   => Vec3::RIGHT,
+            Wall::Right  => Vec3::LEFT,
+            Wall::In     => Vec3::OUT,
+            Wall::Out    => Vec3::IN,
         }
     }
 }
 
 impl System {
-    pub fn new(size: (f32, f32), balls: Vec<Ball>) -> Self {
+    pub fn new(size: (f32, f32, f32), balls: Vec<Ball>) -> Self {
         Self { size, balls: balls, age: 0.0 }
     }
 
@@ -93,7 +97,7 @@ impl System {
         num_time_steps:  usize,
         initial_delay:   f32,
         initial_balls:   T, // Should be nondeterministic.
-        size:           (f32, f32),
+        size:           (f32, f32, f32),
     ) -> Record {
         let mut system = System::new(size, initial_balls());
         let mut data = Vec::new();
@@ -211,6 +215,8 @@ impl System {
             self.get_wall_collision(ball, Wall::Bottom),
             self.get_wall_collision(ball, Wall::Left),
             self.get_wall_collision(ball, Wall::Right),
+            self.get_wall_collision(ball, Wall::In),
+            self.get_wall_collision(ball, Wall::Out),
         ];
 
         collisions
@@ -229,6 +235,8 @@ impl System {
             Wall::Bottom => (ball.pos().y - -self.size.1 / 2.0).abs(),
             Wall::Left   => (ball.pos().x - -self.size.0 / 2.0).abs(),
             Wall::Right  => (ball.pos().x -  self.size.0 / 2.0).abs(),
+            Wall::In     => (ball.pos().z -  self.size.2 / 2.0).abs(),
+            Wall::Out    => (ball.pos().z - -self.size.2 / 2.0).abs(),
         } - ball.rad;
         let speed_towards_edge = ball.vel().comp(wall.normal().inv());
         let time_to_collision = distance / speed_towards_edge;
