@@ -1,4 +1,4 @@
-use crate::{ball::Ball, system::Wall, vec2::Vec2};
+use crate::{ball::Ball, system::Wall, vec::Vec2};
 
 #[derive(Clone, Copy, Debug)]
 pub enum Collision<'a> {

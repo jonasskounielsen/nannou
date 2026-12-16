@@ -2,7 +2,7 @@ mod ball;
 mod system;
 mod nannou;
 mod collision;
-mod vec2;
+mod vec;
 
 fn main() {
     // debug();
@@ -19,7 +19,7 @@ use system::System;
 fn collect() {
     let initial_balls = || {
         let mut balls = Vec::new();
-        for i in 1..=30 {
+        for i in 1..=15 {
             let ball = Ball::new(
                 (i as f32 * 10.0 - 200.0, 10.0),
                 (i as f32 * 10.0, rand::random_range(0.0..10.0)),
@@ -35,7 +35,7 @@ fn collect() {
 
     let record = System::record(
         30.0,
-        100000,
+        200000,
         30.0,
         initial_balls,
         (500.0, 500.0),
@@ -43,7 +43,7 @@ fn collect() {
 
     println!("{}", now.elapsed().unwrap().as_millis());
 
-    record.save_to_file("../data.csv");
+    record.save_to_file("./data.csv");
 }
 
 #[allow(dead_code)]

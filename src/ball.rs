@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use crate::vec2::Vec2;
+use crate::vec::Vec2;
 
 #[derive(Debug, Clone)]
 pub struct Ball {

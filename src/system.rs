@@ -1,7 +1,7 @@
 use std::fs::File;
 use std::io::Write;
 
-use crate::{ball::Ball, collision::{BallCollision, Collision, WallCollision}, vec2::Vec2};
+use crate::{ball::Ball, collision::{BallCollision, Collision, WallCollision}, vec::Vec2};
 
 #[derive(Debug)]
 pub struct Record {
@@ -100,7 +100,7 @@ impl System {
         let mut prev_speeds = system.state().speeds();
         system.advance(initial_delay);
         for _ in 0..num_time_steps {
-            let speeds = system.state().speeds();
+            let mut speeds = system.state().speeds();
             let has_repeat = speeds
                 .iter()
                 .enumerate()
